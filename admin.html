@@ -1,0 +1,748 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>DevTools Pro - Admin Dashboard</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        :root {
+            --primary: #00d4ff;
+            --secondary: #ff6b9d;
+            --dark: #0a0e27;
+            --darker: #05060f;
+            --light: #f5f5f5;
+            --accent: #00ffff;
+            --success: #00d084;
+            --warning: #ffb84d;
+            --danger: #ff6b6b;
+            --premium: #ffd700;
+            --bg-card: rgba(15, 20, 50, 0.7);
+            --border-color: rgba(0, 212, 255, 0.2);
+        }
+
+        body {
+            font-family: 'Inter', 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #0a0e27 0%, #1a1f4e 50%, #0f1c3f 100%);
+            color: #fff;
+            min-height: 100vh;
+            display: flex;
+        }
+
+        /* ===== SIDEBAR ===== */
+        .sidebar {
+            width: 280px;
+            background: rgba(10, 14, 39, 0.95);
+            border-right: 1px solid var(--border-color);
+            padding: 2rem 0;
+            position: fixed;
+            left: 0;
+            top: 0;
+            height: 100vh;
+            overflow-y: auto;
+            z-index: 999;
+        }
+
+        .sidebar-brand {
+            padding: 0 2rem 2rem;
+            border-bottom: 1px solid var(--border-color);
+            margin-bottom: 2rem;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            font-size: 20px;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00d4ff, #ff6b9d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .sidebar-menu {
+            list-style: none;
+        }
+
+        .sidebar-menu li {
+            margin: 0;
+        }
+
+        .sidebar-menu a {
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            color: #aaa;
+            text-decoration: none;
+            padding: 1rem 2rem;
+            transition: all 0.3s;
+            cursor: pointer;
+            border-left: 3px solid transparent;
+        }
+
+        .sidebar-menu a:hover,
+        .sidebar-menu a.active {
+            background: rgba(0, 212, 255, 0.1);
+            color: var(--accent);
+            border-left-color: var(--accent);
+        }
+
+        .sidebar-menu i {
+            font-size: 1.2rem;
+            width: 24px;
+        }
+
+        /* ===== MAIN CONTENT ===== */
+        .main-content {
+            flex: 1;
+            margin-left: 280px;
+            padding: 2rem;
+            overflow-y: auto;
+            max-height: 100vh;
+        }
+
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 3rem;
+            background: var(--bg-card);
+            padding: 1.5rem;
+            border-radius: 12px;
+            border: 1px solid var(--border-color);
+        }
+
+        .admin-title {
+            font-size: 2rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00d4ff, #ff6b9d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .admin-user {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .admin-avatar {
+            width: 45px;
+            height: 45px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #00d4ff, #ff6b9d);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: bold;
+            font-size: 1.2rem;
+        }
+
+        .logout-btn {
+            background: var(--danger);
+            color: white;
+            border: none;
+            padding: 0.7rem 1.5rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .logout-btn:hover {
+            transform: scale(1.05);
+        }
+
+        /* ===== CONTENT PANELS ===== */
+        .panel {
+            display: none;
+        }
+
+        .panel.active {
+            display: block;
+            animation: fadeIn 0.3s ease-out;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .dashboard-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .stat-box {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            text-align: center;
+            transition: all 0.3s;
+        }
+
+        .stat-box:hover {
+            border-color: var(--primary);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.2);
+        }
+
+        .stat-label {
+            color: #aaa;
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 1rem;
+        }
+
+        .stat-value {
+            font-size: 2.5rem;
+            font-weight: 900;
+            background: linear-gradient(135deg, #00d4ff, #ff6b9d);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .section-title {
+            font-size: 1.8rem;
+            margin-bottom: 2rem;
+            color: var(--accent);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .table-container {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            overflow-x: auto;
+            margin-bottom: 2rem;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            padding: 1.5rem;
+        }
+
+        table th {
+            text-align: left;
+            padding: 1rem;
+            border-bottom: 1px solid var(--border-color);
+            color: var(--accent);
+            font-weight: bold;
+            text-transform: uppercase;
+            font-size: 0.85rem;
+            letter-spacing: 0.5px;
+        }
+
+        table td {
+            padding: 1rem;
+            border-bottom: 1px solid rgba(0, 212, 255, 0.1);
+            color: #ddd;
+        }
+
+        table tr:hover {
+            background: rgba(0, 212, 255, 0.05);
+        }
+
+        .action-btns {
+            display: flex;
+            gap: 0.5rem;
+        }
+
+        .action-btn {
+            padding: 0.5rem 1rem;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 0.85rem;
+            font-weight: bold;
+            transition: all 0.3s;
+        }
+
+        .btn-edit {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .btn-edit:hover {
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.5);
+        }
+
+        .btn-delete {
+            background: var(--danger);
+            color: white;
+        }
+
+        .btn-delete:hover {
+            box-shadow: 0 0 15px rgba(255, 107, 107, 0.5);
+        }
+
+        .btn-enable {
+            background: var(--success);
+            color: #000;
+        }
+
+        .btn-enable:hover {
+            box-shadow: 0 0 15px rgba(0, 208, 132, 0.5);
+        }
+
+        /* ===== FORM CONTROLS ===== */
+        .form-group {
+            margin-bottom: 1.5rem;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 0.5rem;
+            font-weight: bold;
+            color: #ddd;
+        }
+
+        .form-group input,
+        .form-group textarea,
+        .form-group select {
+            width: 100%;
+            padding: 0.8rem;
+            background: rgba(255, 255, 255, 0.1);
+            border: 1px solid var(--border-color);
+            border-radius: 8px;
+            color: white;
+            font-size: 1rem;
+            transition: all 0.3s;
+        }
+
+        .form-group input:focus,
+        .form-group textarea:focus,
+        .form-group select:focus {
+            outline: none;
+            border-color: var(--accent);
+            box-shadow: 0 0 15px rgba(0, 212, 255, 0.3);
+        }
+
+        .form-group textarea {
+            resize: vertical;
+            min-height: 100px;
+        }
+
+        .btn-submit {
+            background: linear-gradient(135deg, #00d4ff, #00ffff);
+            color: #000;
+            padding: 1rem 2rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            width: 100%;
+        }
+
+        .btn-submit:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 0 30px rgba(0, 212, 255, 0.5);
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 2000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0, 0, 0, 0.8);
+            align-items: center;
+            justify-content: center;
+        }
+
+        .modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: var(--bg-card);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            padding: 2rem;
+            max-width: 500px;
+            width: 90%;
+            animation: slideInDown 0.3s ease-out;
+        }
+
+        @keyframes slideInDown {
+            from {
+                opacity: 0;
+                transform: translateY(-30px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+            padding-bottom: 1rem;
+        }
+
+        .modal-header h2 {
+            color: var(--accent);
+        }
+
+        .close-btn {
+            background: none;
+            border: none;
+            color: #aaa;
+            font-size: 1.5rem;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .close-btn:hover {
+            color: var(--primary);
+            transform: rotate(90deg);
+        }
+
+        .notification {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            padding: 1rem 1.5rem;
+            background: var(--success);
+            color: #000;
+            border-radius: 8px;
+            box-shadow: 0 5px 20px rgba(0, 208, 132, 0.4);
+            animation: slideInDown 0.3s ease-out;
+            z-index: 3000;
+            max-width: 400px;
+        }
+
+        .notification.error {
+            background: var(--danger);
+            color: white;
+        }
+
+        .notification.warning {
+            background: var(--warning);
+            color: #000;
+        }
+
+        .notification.info {
+            background: var(--primary);
+            color: #000;
+        }
+
+        .add-tool-btn {
+            background: linear-gradient(135deg, #00d4ff, #00ffff);
+            color: #000;
+            padding: 0.8rem 1.5rem;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: bold;
+            transition: all 0.3s;
+            margin-bottom: 1.5rem;
+        }
+
+        .add-tool-btn:hover {
+            transform: scale(1.05);
+            box-shadow: 0 0 20px rgba(0, 212, 255, 0.5);
+        }
+
+        /* ===== RESPONSIVE ===== */
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 100%;
+                height: auto;
+                position: relative;
+                border-right: none;
+                border-bottom: 1px solid var(--border-color);
+            }
+
+            .main-content {
+                margin-left: 0;
+            }
+
+            .dashboard-grid {
+                grid-template-columns: 1fr;
+            }
+
+            table {
+                font-size: 0.85rem;
+            }
+        }
+
+        /* ===== RESTRICTED WARNING ===== */
+        .restricted-banner {
+            background: linear-gradient(135deg, #ff6b6b, #ffb84d);
+            color: #000;
+            padding: 1rem;
+            border-radius: 8px;
+            margin-bottom: 2rem;
+            font-weight: bold;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .lock-icon {
+            font-size: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <!-- SIDEBAR -->
+    <aside class="sidebar">
+        <div class="sidebar-brand">
+            <i class="fas fa-shield-alt"></i> Admin
+        </div>
+        <ul class="sidebar-menu">
+            <li><a href="#" onclick="showPanel('dashboard')" class="menu-item active" data-panel="dashboard">
+                <i class="fas fa-chart-line"></i> Dashboard
+            </a></li>
+            <li><a href="#" onclick="showPanel('tools')" class="menu-item" data-panel="tools">
+                <i class="fas fa-tools"></i> Manage Tools
+            </a></li>
+            <li><a href="#" onclick="showPanel('users')" class="menu-item" data-panel="users">
+                <i class="fas fa-users"></i> Users
+            </a></li>
+            <li><a href="#" onclick="showPanel('analytics')" class="menu-item" data-panel="analytics">
+                <i class="fas fa-chart-bar"></i> Analytics
+            </a></li>
+            <li><a href="#" onclick="showPanel('settings')" class="menu-item" data-panel="settings">
+                <i class="fas fa-cog"></i> Settings
+            </a></li>
+            <li><a href="#" onclick="showPanel('logs')" class="menu-item" data-panel="logs">
+                <i class="fas fa-file-alt"></i> Logs
+            </a></li>
+        </ul>
+    </aside>
+
+    <!-- MAIN CONTENT -->
+    <div class="main-content">
+        <!-- TOP BAR -->
+        <div class="top-bar">
+            <div class="admin-title">🔒 Admin Dashboard</div>
+            <div class="admin-user">
+                <div class="admin-avatar">AD</div>
+                <span>Admin User</span>
+                <button class="logout-btn" onclick="logout()">Logout</button>
+            </div>
+        </div>
+
+        <!-- RESTRICTED WARNING -->
+        <div class="restricted-banner">
+            <span class="lock-icon">🔐</span>
+            <span>This is a restricted administrative area. All access attempts are logged and monitored.</span>
+        </div>
+
+        <!-- DASHBOARD PANEL -->
+        <div class="panel active" id="panel-dashboard">
+            <h2 class="section-title"><i class="fas fa-chart-line"></i> Dashboard Overview</h2>
+            <div class="dashboard-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Total Users</div>
+                    <div class="stat-value" id="totalUsers">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Active Tools</div>
+                    <div class="stat-value" id="activeTools">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Premium Subscribers</div>
+                    <div class="stat-value" id="premiumUsers">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">System Uptime</div>
+                    <div class="stat-value">99.9%</div>
+                </div>
+            </div>
+        </div>
+
+        <!-- TOOLS PANEL -->
+        <div class="panel" id="panel-tools">
+            <h2 class="section-title"><i class="fas fa-tools"></i> Manage Tools</h2>
+            <button class="add-tool-btn" onclick="showAddToolModal()">
+                <i class="fas fa-plus"></i> Add New Tool
+            </button>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Tool Name</th>
+                            <th>Category</th>
+                            <th>Premium</th>
+                            <th>Status</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="toolsTableBody">
+                        <!-- Tools will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- USERS PANEL -->
+        <div class="panel" id="panel-users">
+            <h2 class="section-title"><i class="fas fa-users"></i> User Management</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User ID</th>
+                            <th>Email</th>
+                            <th>Plan</th>
+                            <th>Join Date</th>
+                            <th>Actions</th>
+                        </tr>
+                    </thead>
+                    <tbody id="usersTableBody">
+                        <!-- Users will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- ANALYTICS PANEL -->
+        <div class="panel" id="panel-analytics">
+            <h2 class="section-title"><i class="fas fa-chart-bar"></i> Analytics & Reports</h2>
+            <div class="dashboard-grid">
+                <div class="stat-box">
+                    <div class="stat-label">Tools Used Today</div>
+                    <div class="stat-value" id="toolsUsedToday">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">API Calls (24h)</div>
+                    <div class="stat-value" id="apiCalls">0</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Avg Response Time</div>
+                    <div class="stat-value">45ms</div>
+                </div>
+                <div class="stat-box">
+                    <div class="stat-label">Error Rate</div>
+                    <div class="stat-value">0.2%</div>
+                </div>
+            </div>
+            <h3 style="margin-top: 2rem; color: var(--accent);">Recent Activity</h3>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>User</th>
+                            <th>Tool Used</th>
+                            <th>Time</th>
+                            <th>Status</th>
+                        </tr>
+                    </thead>
+                    <tbody id="activityTableBody">
+                        <!-- Activity will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        <!-- SETTINGS PANEL -->
+        <div class="panel" id="panel-settings">
+            <h2 class="section-title"><i class="fas fa-cog"></i> System Settings</h2>
+            <div class="table-container" style="padding: 2rem;">
+                <div class="form-group">
+                    <label><i class="fas fa-cog"></i> API Rate Limit (requests/hour)</label>
+                    <input type="number" id="rateLimit" value="1000" min="100" step="100">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-database"></i> Database Cleanup (days)</label>
+                    <input type="number" id="dbCleanup" value="30" min="7" step="1">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-envelope"></i> Notification Email</label>
+                    <input type="email" id="notificationEmail" value="admin@devtools.pro">
+                </div>
+                <div class="form-group">
+                    <label><i class="fas fa-toggle-on"></i> Maintenance Mode</label>
+                    <select id="maintenanceMode">
+                        <option value="off">Off</option>
+                        <option value="on">On</option>
+                    </select>
+                </div>
+                <button class="btn-submit" onclick="saveSettings()">
+                    <i class="fas fa-save"></i> Save Settings
+                </button>
+            </div>
+        </div>
+
+        <!-- LOGS PANEL -->
+        <div class="panel" id="panel-logs">
+            <h2 class="section-title"><i class="fas fa-file-alt"></i> System Logs</h2>
+            <div class="table-container">
+                <table>
+                    <thead>
+                        <tr>
+                            <th>Timestamp</th>
+                            <th>Event</th>
+                            <th>User</th>
+                            <th>Status</th>
+                            <th>Details</th>
+                        </tr>
+                    </thead>
+                    <tbody id="logsTableBody">
+                        <!-- Logs will be populated here -->
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- ADD TOOL MODAL -->
+    <div class="modal" id="addToolModal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Add New Tool</h2>
+                <button class="close-btn" onclick="closeAddToolModal()">&times;</button>
+            </div>
+            <div class="form-group">
+                <label>Tool Name</label>
+                <input type="text" id="toolName" placeholder="e.g., JSON Formatter">
+            </div>
+            <div class="form-group">
+                <label>Description</label>
+                <textarea id="toolDesc" placeholder="Tool description..."></textarea>
+            </div>
+            <div class="form-group">
+                <label>Category</label>
+                <select id="toolCategory">
+                    <option value="text">Text Tools</option>
+                    <option value="code">Code Tools</option>
+                    <option value="convert">Converters</option>
+                    <option value="api">API Tools</option>
+                    <option value="security">Security</option>
+                </select>
+            </div>
+            <div class="form-group">
+                <label>Is Premium?</label>
+                <select id="toolPremium">
+                    <option value="false">No</option>
+                    <option value="true">Yes</option>
+                </select>
+            </div>
+            <button class="btn-submit" onclick="addNewTool()">
+                <i class="fas fa-plus"></i> Add Tool
+            </button>
+        </div>
+    </div>
+
+    <script src="admin-script.js"></script>
+</body>
+</html>
